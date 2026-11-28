@@ -9,6 +9,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 
+VALID_SOURCES = ("macapa", "fortaleza")
+
+
 def parse_arguments():
     parser = argparse.ArgumentParser(
         description="Verifica a integridade dos dados coletados."
@@ -22,12 +25,12 @@ def parse_arguments():
 
     parser.add_argument(
         "--report",
-        default="data/reports/macapa_latest.json",
-        help="Relatório JSON da coleta."
+        help="Relatório JSON. Por padrão, utiliza o relatório da fonte."
     )
 
     parser.add_argument(
         "--source",
+        choices=VALID_SOURCES,
         default="macapa",
         help="Fonte que será verificada."
     )
@@ -57,6 +60,13 @@ def parse_arguments():
     return parser.parse_args()
 
 
+def get_report_path(report_argument: str | None, source: str) -> Path:
+    if report_argument:
+        return Path(report_argument)
+
+    return Path(f"data/reports/{source}_latest.json")
+
+
 def load_report(report_path: Path) -> dict:
     if not report_path.exists():
         raise FileNotFoundError(
@@ -64,7 +74,12 @@ def load_report(report_path: Path) -> dict:
         )
 
     with report_path.open("r", encoding="utf-8") as file:
-        return json.load(file)
+        report = json.load(file)
+
+    if not isinstance(report, dict):
+        raise ValueError("O conteúdo do relatório deve ser um objeto JSON.")
+
+    return report
 
 
 def load_editions(
@@ -134,7 +149,10 @@ def verify_collected_at(value: str) -> bool:
 
     try:
         collected_at = datetime.fromisoformat(value)
-        return collected_at.tzinfo is not None
+        return (
+            collected_at.tzinfo is not None
+            and collected_at.utcoffset() is not None
+        )
     except (ValueError, TypeError):
         return False
 
@@ -221,7 +239,10 @@ def verify_editions(
         original_url = edition["original_url"]
         parsed_url = urlparse(original_url or "")
 
-        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+        if (
+            parsed_url.scheme not in ("http", "https")
+            or not parsed_url.netloc
+        ):
             invalid_urls += 1
             errors.append(
                 f"Edição {edition_id}: URL original inválida."
@@ -246,8 +267,9 @@ def verify_editions(
                 f"({len(normalized_text)} caracteres)."
             )
 
-        if pdf_dir is not None and pdf_dir.exists():
+        if pdf_dir is not None:
             content_hash = edition["content_hash"] or ""
+
             pdf_matches = list(
                 pdf_dir.glob(f"{content_hash[:12]}_*.pdf")
             )
@@ -306,9 +328,13 @@ def verify_editions(
     processed = report.get("processed")
     failed = report.get("failed", 0)
 
-    if found is None or processed is None:
+    if (
+        not isinstance(found, int)
+        or not isinstance(processed, int)
+        or not isinstance(failed, int)
+    ):
         errors.append(
-            "O relatório não contém os campos found e processed."
+            "Os campos found, processed e failed devem ser números inteiros."
         )
     else:
         if found != processed:
@@ -323,10 +349,10 @@ def verify_editions(
                 f"mas o banco contém {len(editions)}."
             )
 
-    if failed:
-        errors.append(
-            f"O relatório registra {failed} falha(s)."
-        )
+        if failed > 0:
+            errors.append(
+                f"O relatório registra {failed} falha(s)."
+            )
 
     if report.get("failures"):
         warnings.append(
@@ -336,13 +362,29 @@ def verify_editions(
 
     report_editions = report.get("editions")
 
-    if report_editions is not None:
-        report_urls = set()
+    if not isinstance(report_editions, list):
+        errors.append(
+            "O relatório não contém uma lista válida de edições."
+        )
+
+    else:
+        report_urls = []
         inconsistent_records = 0
 
+        fields_to_compare = [
+            "edition_number",
+            "publication_date",
+            "edition_type",
+            "content_hash",
+        ]
+
         for item in report_editions:
+            if not isinstance(item, dict):
+                inconsistent_records += 1
+                continue
+
             report_url = item.get("original_url")
-            report_urls.add(report_url)
+            report_urls.append(report_url)
 
             database_edition = database_by_url.get(report_url)
 
@@ -357,23 +399,32 @@ def verify_editions(
             if item.get("text_length") != database_text_length:
                 inconsistent_records += 1
 
+            for field in fields_to_compare:
+                if item.get(field) != database_edition[field]:
+                    inconsistent_records += 1
+
+        duplicate_report_urls = [
+            url
+            for url, count in Counter(report_urls).items()
+            if url and count > 1
+        ]
+
+        if duplicate_report_urls:
+            errors.append(
+                "A lista de edições do relatório contém URLs duplicadas."
+            )
+
         if inconsistent_records:
             errors.append(
                 f"{inconsistent_records} registro(s) do relatório "
                 "não correspondem aos dados do banco."
             )
 
-        if report_urls != set(database_by_url.keys()):
+        if set(report_urls) != set(database_by_url.keys()):
             errors.append(
                 "A lista de edições do relatório não corresponde "
                 "à lista de edições do banco."
             )
-
-    else:
-        warnings.append(
-            "O relatório não contém a lista detalhada de edições; "
-            "a consistência individual não pôde ser verificada."
-        )
 
     return {
         "valid": len(errors) == 0,
@@ -413,7 +464,12 @@ def main() -> int:
                 "O tamanho mínimo do texto deve ser maior que zero."
             )
 
-        report = load_report(Path(args.report))
+        report_path = get_report_path(
+            args.report,
+            args.source
+        )
+
+        report = load_report(report_path)
 
         editions = load_editions(
             database_path=Path(args.db),
@@ -444,6 +500,7 @@ def main() -> int:
         print("=" * 60)
 
         print(f"Fonte:                {args.source}")
+        print(f"Relatório:            {report_path}")
         print(f"Edições no banco:     {result['total_editions']}")
         print(f"Textos vazios:        {result['empty_text']}")
         print(f"Textos suspeitos:     {result['suspicious_text']}")
@@ -457,7 +514,10 @@ def main() -> int:
         if pdf_directory is not None:
             print(f"PDFs não encontrados: {result['missing_pdfs']}")
         else:
-            print("Verificação de PDFs:  não realizada (diretório ausente)")
+            print(
+                "Verificação de PDFs:  não realizada "
+                "(diretório ausente)"
+            )
 
         if result["warnings"]:
             print("\nAVISOS:")
@@ -487,5 +547,6 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
 
