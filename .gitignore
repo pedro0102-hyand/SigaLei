@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Configurações locais
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# IDEs
+.vscode/
+
+# Testes e cobertura
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bancos de dados gerados
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# PDFs baixados
+data/pdfs/*
+!data/pdfs/.gitkeep
+
+# Relatórios gerados
+data/reports/*
+!data/reports/.gitkeep
