@@ -1,3 +1,4 @@
+
 import argparse
 import json
 import sqlite3
@@ -5,6 +6,8 @@ import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse
+
 
 def parse_arguments():
     parser = argparse.ArgumentParser(
@@ -14,38 +17,41 @@ def parse_arguments():
     parser.add_argument(
         "--db",
         default="data/diarios.db",
-        help="Caminho do banco SQLite.",
+        help="Caminho do banco SQLite."
     )
 
     parser.add_argument(
         "--report",
         default="data/reports/macapa_latest.json",
-        help="Relatório JSON da coleta.",
+        help="Relatório JSON da coleta."
     )
 
     parser.add_argument(
         "--source",
         default="macapa",
-        help="Fonte que será verificada.",
+        help="Fonte que será verificada."
     )
 
     parser.add_argument(
         "--start-date",
-        required=False,
-        help="Data inicial no formato YYYY-MM-DD.",
+        help="Data inicial no formato YYYY-MM-DD."
     )
 
     parser.add_argument(
         "--end-date",
-        required=False,
-        help="Data final no formato YYYY-MM-DD.",
+        help="Data final no formato YYYY-MM-DD."
     )
 
     parser.add_argument(
         "--min-text-length",
         type=int,
         default=100,
-        help="Quantidade mínima de caracteres para considerar o texto válido.",
+        help="Quantidade mínima de caracteres para considerar o texto válido."
+    )
+
+    parser.add_argument(
+        "--pdf-dir",
+        help="Diretório dos PDFs. Por padrão, utiliza data/pdfs/<fonte>."
     )
 
     return parser.parse_args()
@@ -57,10 +63,7 @@ def load_report(report_path: Path) -> dict:
             f"Relatório não encontrado: {report_path}"
         )
 
-    with report_path.open(
-        "r",
-        encoding="utf-8",
-    ) as file:
+    with report_path.open("r", encoding="utf-8") as file:
         return json.load(file)
 
 
@@ -68,8 +71,9 @@ def load_editions(
     database_path: Path,
     source: str,
     start_date: str = None,
-    end_date: str = None,
+    end_date: str = None
 ) -> list[dict]:
+
     if not database_path.exists():
         raise FileNotFoundError(
             f"Banco de dados não encontrado: {database_path}"
@@ -107,13 +111,10 @@ def load_editions(
 
         rows = connection.execute(
             query,
-            parameters,
+            parameters
         ).fetchall()
 
-        return [
-            dict(row)
-            for row in rows
-        ]
+        return [dict(row) for row in rows]
 
 
 def verify_date(value: str, field_name: str) -> None:
@@ -128,23 +129,26 @@ def verify_date(value: str, field_name: str) -> None:
         ) from error
 
 
+def verify_collected_at(value: str) -> bool:
+    """Verifica se a data de coleta é ISO 8601 com fuso horário."""
+
+    try:
+        collected_at = datetime.fromisoformat(value)
+        return collected_at.tzinfo is not None
+    except (ValueError, TypeError):
+        return False
+
+
 def verify_editions(
     editions: list[dict],
     report: dict,
+    source: str,
+    start_date: str = None,
+    end_date: str = None,
     min_text_length: int = 100,
+    pdf_dir: Path = None
 ) -> dict:
-    """
-    Verifica integridade e consistência dos documentos.
-
-    Critérios:
-    - Existência de documentos;
-    - Campos obrigatórios;
-    - Texto extraído;
-    - Texto potencialmente ilegível;
-    - Duplicatas por URL e hash;
-    - Falhas registradas na coleta;
-    - Correspondência entre encontrados e processados.
-    """
+    """Verifica integridade e consistência dos documentos."""
 
     errors = []
     warnings = []
@@ -160,6 +164,15 @@ def verify_editions(
     empty_text = 0
     suspicious_text = 0
     missing_fields = 0
+    invalid_dates = 0
+    invalid_timestamps = 0
+    invalid_urls = 0
+    missing_pdfs = 0
+
+    database_by_url = {
+        edition["original_url"]: edition
+        for edition in editions
+    }
 
     for edition in editions:
         edition_id = edition["id"]
@@ -172,11 +185,15 @@ def verify_editions(
             "original_url",
             "full_text",
             "collected_at",
-            "content_hash",
+            "content_hash"
         ]
 
         for field in required_fields:
-            if edition[field] is None or edition[field] == "":
+            value = edition[field]
+
+            if value is None or (
+                isinstance(value, str) and not value.strip()
+            ):
                 missing_fields += 1
 
                 errors.append(
@@ -184,7 +201,33 @@ def verify_editions(
                     f"ausente ({field})."
                 )
 
-        urls.append(edition["original_url"])
+        publication_date = edition["publication_date"]
+
+        try:
+            datetime.strptime(publication_date, "%Y-%m-%d")
+        except (ValueError, TypeError):
+            invalid_dates += 1
+            errors.append(
+                f"Edição {edition_id}: data de publicação inválida."
+            )
+
+        if not verify_collected_at(edition["collected_at"]):
+            invalid_timestamps += 1
+            errors.append(
+                f"Edição {edition_id}: collected_at inválido "
+                "ou sem fuso horário."
+            )
+
+        original_url = edition["original_url"]
+        parsed_url = urlparse(original_url or "")
+
+        if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+            invalid_urls += 1
+            errors.append(
+                f"Edição {edition_id}: URL original inválida."
+            )
+
+        urls.append(original_url)
         hashes.append(edition["content_hash"])
 
         text = edition["full_text"] or ""
@@ -192,18 +235,28 @@ def verify_editions(
 
         if not normalized_text:
             empty_text += 1
-
             errors.append(
                 f"Edição {edition_id}: texto extraído vazio."
             )
 
         elif len(normalized_text) < min_text_length:
             suspicious_text += 1
-
             warnings.append(
                 f"Edição {edition_id}: texto muito curto "
                 f"({len(normalized_text)} caracteres)."
             )
+
+        if pdf_dir is not None and pdf_dir.exists():
+            content_hash = edition["content_hash"] or ""
+            pdf_matches = list(
+                pdf_dir.glob(f"{content_hash[:12]}_*.pdf")
+            )
+
+            if not pdf_matches:
+                missing_pdfs += 1
+                errors.append(
+                    f"Edição {edition_id}: PDF original não encontrado."
+                )
 
     duplicate_urls = [
         value
@@ -225,8 +278,28 @@ def verify_editions(
     if duplicate_hashes:
         warnings.append(
             f"Foram encontrados {len(duplicate_hashes)} hashes "
-            "de conteúdo repetidos. Verifique se são versões "
-            "duplicadas ou documentos legitimamente iguais."
+            "de conteúdo repetidos. Verifique se são documentos "
+            "legitimamente iguais."
+        )
+
+    if report.get("source") != source:
+        errors.append(
+            "A fonte informada não corresponde à fonte do relatório."
+        )
+
+    report_start = report.get("start_date")
+    report_end = report.get("end_date")
+
+    if start_date and report_start != start_date:
+        errors.append(
+            "A data inicial do relatório não corresponde "
+            "à data solicitada."
+        )
+
+    if end_date and report_end != end_date:
+        errors.append(
+            "A data final do relatório não corresponde "
+            "à data solicitada."
         )
 
     found = report.get("found")
@@ -240,13 +313,19 @@ def verify_editions(
     else:
         if found != processed:
             errors.append(
-                f"Quantidade inconsistente: {found} edições encontradas "
+                f"Quantidade inconsistente: {found} encontradas "
                 f"e {processed} processadas."
+            )
+
+        if found != len(editions):
+            errors.append(
+                f"Relatório informa {found} edições, "
+                f"mas o banco contém {len(editions)}."
             )
 
     if failed:
         errors.append(
-            f"A coleta registrou {failed} falha(s)."
+            f"O relatório registra {failed} falha(s)."
         )
 
     if report.get("failures"):
@@ -255,9 +334,45 @@ def verify_editions(
             "registro(s) de falha."
         )
 
-    if report.get("source") != "macapa":
+    report_editions = report.get("editions")
+
+    if report_editions is not None:
+        report_urls = set()
+        inconsistent_records = 0
+
+        for item in report_editions:
+            report_url = item.get("original_url")
+            report_urls.add(report_url)
+
+            database_edition = database_by_url.get(report_url)
+
+            if database_edition is None:
+                inconsistent_records += 1
+                continue
+
+            database_text_length = len(
+                (database_edition["full_text"] or "").strip()
+            )
+
+            if item.get("text_length") != database_text_length:
+                inconsistent_records += 1
+
+        if inconsistent_records:
+            errors.append(
+                f"{inconsistent_records} registro(s) do relatório "
+                "não correspondem aos dados do banco."
+            )
+
+        if report_urls != set(database_by_url.keys()):
+            errors.append(
+                "A lista de edições do relatório não corresponde "
+                "à lista de edições do banco."
+            )
+
+    else:
         warnings.append(
-            "O relatório não identifica Macapá como fonte."
+            "O relatório não contém a lista detalhada de edições; "
+            "a consistência individual não pôde ser verificada."
         )
 
     return {
@@ -266,10 +381,14 @@ def verify_editions(
         "empty_text": empty_text,
         "suspicious_text": suspicious_text,
         "missing_fields": missing_fields,
+        "invalid_dates": invalid_dates,
+        "invalid_timestamps": invalid_timestamps,
+        "invalid_urls": invalid_urls,
         "duplicate_urls": len(duplicate_urls),
         "duplicate_hashes": len(duplicate_hashes),
+        "missing_pdfs": missing_pdfs,
         "errors": errors,
-        "warnings": warnings,
+        "warnings": warnings
     }
 
 
@@ -294,21 +413,30 @@ def main() -> int:
                 "O tamanho mínimo do texto deve ser maior que zero."
             )
 
-        report = load_report(
-            Path(args.report)
-        )
+        report = load_report(Path(args.report))
 
         editions = load_editions(
             database_path=Path(args.db),
             source=args.source,
             start_date=args.start_date,
-            end_date=args.end_date,
+            end_date=args.end_date
         )
+
+        pdf_directory = Path(
+            args.pdf_dir or f"data/pdfs/{args.source}"
+        )
+
+        if not pdf_directory.exists():
+            pdf_directory = None
 
         result = verify_editions(
             editions=editions,
             report=report,
+            source=args.source,
+            start_date=args.start_date,
+            end_date=args.end_date,
             min_text_length=args.min_text_length,
+            pdf_dir=pdf_directory
         )
 
         print("=" * 60)
@@ -320,19 +448,25 @@ def main() -> int:
         print(f"Textos vazios:        {result['empty_text']}")
         print(f"Textos suspeitos:     {result['suspicious_text']}")
         print(f"Campos ausentes:      {result['missing_fields']}")
+        print(f"Datas inválidas:      {result['invalid_dates']}")
+        print(f"Coletas inválidas:    {result['invalid_timestamps']}")
+        print(f"URLs inválidas:       {result['invalid_urls']}")
         print(f"URLs duplicadas:      {result['duplicate_urls']}")
         print(f"Hashes repetidos:     {result['duplicate_hashes']}")
 
+        if pdf_directory is not None:
+            print(f"PDFs não encontrados: {result['missing_pdfs']}")
+        else:
+            print("Verificação de PDFs:  não realizada (diretório ausente)")
+
         if result["warnings"]:
-            print()
-            print("AVISOS:")
+            print("\nAVISOS:")
 
             for warning in result["warnings"]:
                 print(f"- {warning}")
 
         if result["errors"]:
-            print()
-            print("ERROS:")
+            print("\nERROS:")
 
             for error in result["errors"]:
                 print(f"- {error}")
@@ -353,4 +487,5 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
 
