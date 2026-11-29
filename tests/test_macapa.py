@@ -3,9 +3,7 @@ import pytest
 from unittest.mock import Mock
 from src.collectors.macapa import MacapaCollector
 
-
 PDF_CONTENT = b"%PDF-1.4\nconteudo de teste"
-
 
 def make_snapshot(
     results=None,
@@ -25,7 +23,6 @@ def make_snapshot(
         },
     })
 
-
 def make_response(results=None, **kwargs):
     return {
         "components": [
@@ -37,7 +34,6 @@ def make_response(results=None, **kwargs):
             }
         ]
     }
-
 
 def make_edition(
     edition_id="5423",
@@ -54,7 +50,6 @@ def make_edition(
         "title": title,
         "link": link,
     }
-
 
 class FakeResponse:
     def __init__(
@@ -73,12 +68,10 @@ class FakeResponse:
     def raise_for_status(self):
         return None
 
-
 class FakeHttpClient:
     def __init__(self):
         self.get_responses = []
         self.post_responses = []
-
         self.get_calls = []
         self.post_calls = []
 
@@ -87,7 +80,6 @@ class FakeHttpClient:
 
         if not self.get_responses:
             raise RuntimeError("Nenhuma resposta GET configurada.")
-
         return self.get_responses.pop(0)
 
     def post(self, url, **kwargs):
@@ -95,12 +87,10 @@ class FakeHttpClient:
 
         if not self.post_responses:
             raise RuntimeError("Nenhuma resposta POST configurada.")
-
         return self.post_responses.pop(0)
 
     def close(self):
         pass
-
 
 class FakeDatabase:
     def __init__(self):
@@ -115,39 +105,16 @@ class FakeDatabase:
 def collector(tmp_path):
     http = FakeHttpClient()
     database = FakeDatabase()
-
-    instance = MacapaCollector(
-        http_client=http,
-        database=database,
-        download_dir=tmp_path / "pdfs",
-        request_delay=0,
-    )
-
+    instance = MacapaCollector(http_client=http,database=database,download_dir=tmp_path / "pdfs",request_delay=0,)
     return instance
-
-
-# ---------------------------------------------------------
-# INICIALIZAÇÃO
-# ---------------------------------------------------------
 
 def test_collector_initialization(tmp_path):
     http = FakeHttpClient()
     database = FakeDatabase()
-
-    collector = MacapaCollector(
-        http_client=http,
-        database=database,
-        download_dir=tmp_path / "pdfs",
-    )
-
+    collector = MacapaCollector(http_client=http,database=database,download_dir=tmp_path / "pdfs",)
     assert collector.http is http
     assert collector.database is database
     assert collector.download_dir.exists()
-
-
-# ---------------------------------------------------------
-# SNAPSHOT
-# ---------------------------------------------------------
 
 def test_get_initial_snapshot(collector):
     snapshot = make_snapshot()
@@ -159,28 +126,16 @@ def test_get_initial_snapshot(collector):
     ></div>
     """
 
-    collector.http.get_responses.append(
-        FakeResponse(text=html)
-    )
-
+    collector.http.get_responses.append(FakeResponse(text=html))
     result = collector.get_initial_snapshot()
-
     assert result == snapshot
     assert len(collector.http.get_calls) == 1
 
-
 def test_get_initial_snapshot_without_component(collector):
-    collector.http.get_responses.append(
-        FakeResponse(text="<html><body></body></html>")
-    )
+    collector.http.get_responses.append(FakeResponse(text="<html><body></body></html>"))
 
     with pytest.raises(RuntimeError):
         collector.get_initial_snapshot()
-
-
-# ---------------------------------------------------------
-# PESQUISA
-# ---------------------------------------------------------
 
 def test_search_diaries_payload(collector):
     collector.http.post_responses.append(
@@ -191,49 +146,24 @@ def test_search_diaries_payload(collector):
         )
     )
 
-    result = collector.search_diaries(
-        snapshot=make_snapshot(),
-        start_date="2026-11-01",
-        end_date="2026-11-28",
-    )
+    result = collector.search_diaries(snapshot=make_snapshot(),start_date="2026-11-01",end_date="2026-11-28",)
 
     assert "components" in result
-
     call = collector.http.post_calls[0]
-
     payload = call[1]["json"]
-
     component = payload["components"][0]
 
     assert component["calls"][0]["method"] == "search"
-
     assert component["updates"]["initialDate"] == "2026-11-01"
     assert component["updates"]["finalDate"] == "2026-11-28"
 
-
 def test_search_diaries_rejects_invalid_interval(collector):
     with pytest.raises(ValueError):
-        collector.search_diaries(
-            snapshot=make_snapshot(),
-            start_date="2026-11-28",
-            end_date="2026-11-01",
-        )
-
-
-# ---------------------------------------------------------
-# INTERPRETAÇÃO DA RESPOSTA
-# ---------------------------------------------------------
+        collector.search_diaries(snapshot=make_snapshot(), start_date="2026-11-28",end_date="2026-11-01",)
 
 def test_parse_search_response(collector):
     edition = make_edition()
-
-    response = make_response(
-        [edition],
-        page=1,
-        per_page=15,
-        total_pages=2,
-    )
-
+    response = make_response([edition],page=1,per_page=15,total_pages=2,)
     result = collector.parse_search_response(response)
 
     assert result["results"] == [edition]
@@ -242,11 +172,9 @@ def test_parse_search_response(collector):
     assert result["total_pages"] == 2
     assert result["snapshot"]
 
-
 def test_parse_search_response_without_components(collector):
     with pytest.raises(ValueError):
         collector.parse_search_response({})
-
 
 def test_parse_search_response_without_snapshot(collector):
     response = {
@@ -257,7 +185,6 @@ def test_parse_search_response_without_snapshot(collector):
 
     with pytest.raises(ValueError):
         collector.parse_search_response(response)
-
 
 def test_parse_search_response_without_required_fields(collector):
     response = {
@@ -288,10 +215,6 @@ def test_parse_search_response_with_invalid_result(collector):
         collector.parse_search_response(response)
 
 
-# ---------------------------------------------------------
-# PAGINAÇÃO
-# ---------------------------------------------------------
-
 def test_next_page_payload(collector):
     collector.http.post_responses.append(
         FakeResponse(
@@ -304,37 +227,19 @@ def test_next_page_payload(collector):
     )
 
     collector.next_page(make_snapshot())
-
     payload = collector.http.post_calls[0][1]["json"]
-
     assert payload["components"][0]["calls"][0]["method"] == "nextPage"
-
 
 def test_collect_all_pages_single_page(collector):
     edition = make_edition()
 
-    collector.get_initial_snapshot = Mock(
-        return_value=make_snapshot()
-    )
-
-    collector.search_diaries = Mock(
-        return_value=make_response(
-            [edition],
-            page=1,
-            total_pages=1,
-        )
-    )
-
+    collector.get_initial_snapshot = Mock(return_value=make_snapshot())
+    collector.search_diaries = Mock(return_value=make_response([edition],page=1,total_pages=1,))
     collector.next_page = Mock()
 
-    results = collector.collect_all_pages(
-        "2026-11-01",
-        "2026-11-28",
-    )
-
+    results = collector.collect_all_pages("2026-11-01","2026-11-28",)
     assert results == [edition]
     collector.next_page.assert_not_called()
-
 
 def test_collect_all_pages_multiple_pages(collector):
     edition_1 = make_edition(edition_id="5423")
@@ -425,34 +330,19 @@ def test_collect_all_pages_empty_results(collector):
     assert results == []
     collector.next_page.assert_not_called()
 
-
-# ---------------------------------------------------------
-# METADADOS
-# ---------------------------------------------------------
-
 def test_prepare_metadata(collector):
-    metadata = collector.prepare_metadata(
-        make_edition()
-    )
+    metadata = collector.prepare_metadata(make_edition())
 
     assert metadata["source"] == "macapa"
     assert metadata["publication_date"] == "2026-11-27"
     assert metadata["edition_number"] == "5423"
     assert metadata["original_url"].startswith("https://")
 
-
 def test_prepare_metadata_rejects_invalid_url(collector):
-    edition = make_edition(
-        link="http://exemplo.com/documento.pdf"
-    )
-
+    edition = make_edition(link="http://exemplo.com/documento.pdf")
     with pytest.raises(ValueError):
         collector.prepare_metadata(edition)
 
-
-# ---------------------------------------------------------
-# DOWNLOAD
-# ---------------------------------------------------------
 
 def test_download_pdf(collector):
     collector.http.get_responses.append(
@@ -487,11 +377,6 @@ def test_download_pdf_rejects_non_pdf(collector):
             "https://macapa.ap.gov.br/documento.pdf"
         )
 
-
-# ---------------------------------------------------------
-# SALVAMENTO LOCAL
-# ---------------------------------------------------------
-
 def test_save_pdf(collector):
     import hashlib
 
@@ -509,11 +394,6 @@ def test_save_pdf(collector):
 
     assert path.exists()
     assert path.read_bytes() == PDF_CONTENT
-
-
-# ---------------------------------------------------------
-# PROCESSAMENTO
-# ---------------------------------------------------------
 
 def test_process_edition(collector, monkeypatch):
     import src.collectors.macapa as macapa_module
@@ -566,10 +446,6 @@ def test_process_edition_propagates_extraction_error(
         )
 
 
-# ---------------------------------------------------------
-# BANCO DE DADOS
-# ---------------------------------------------------------
-
 def test_save_edition(collector):
     edition = {
         "source": "macapa",
@@ -583,15 +459,9 @@ def test_save_edition(collector):
     }
 
     result = collector.save_edition(edition)
-
     assert result is True
     assert len(collector.database.inserted) == 1
     assert collector.database.inserted[0]["edition_number"] == "5423"
-
-
-# ---------------------------------------------------------
-# COLETA COMPLETA
-# ---------------------------------------------------------
 
 def test_collect_success(collector, monkeypatch):
     import src.collectors.macapa as macapa_module
@@ -636,13 +506,8 @@ def test_collect_success(collector, monkeypatch):
 def test_collect_records_processing_failure(collector):
     edition = make_edition()
 
-    collector.collect_all_pages = Mock(
-        return_value=[edition]
-    )
-
-    collector.process_edition = Mock(
-        side_effect=ValueError("PDF inválido.")
-    )
+    collector.collect_all_pages = Mock(return_value=[edition])
+    collector.process_edition = Mock(side_effect=ValueError("PDF inválido."))
 
     report = collector.collect(
         "2026-11-01",
@@ -654,13 +519,9 @@ def test_collect_records_processing_failure(collector):
     assert report["failed"] == 1
     assert len(report["failures"]) == 1
 
-
 def test_collect_rejects_invalid_interval(collector):
     with pytest.raises(ValueError):
-        collector.collect(
-            "2026-11-28",
-            "2026-11-01",
-        )
+        collector.collect("2026-11-28","2026-11-01")
 
 
 
