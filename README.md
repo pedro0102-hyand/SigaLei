@@ -40,6 +40,42 @@ pytest -q
 
 Os CSVs são gerados em `data/exports/`. O banco SQLite e os PDFs são mantidos localmente e não fazem parte do repositório.
 
+## Estrutura do projeto
+
+```text
+.
+├── README.md                     # Documentação e instruções do projeto
+├── .python-version               # Versão do Python utilizada
+├── requirements.txt               # Dependências Python
+├── pytest.ini                     # Configuração do pytest
+├── analise/
+│   ├── desafio.md                 # Enunciado do desafio
+│   ├── fortaleza_parcial.md       # Análise e resultados de Fortaleza
+│   ├── macapa_parcial.md          # Análise e resultados de Macapá
+│   └── pesquisa *.pdf             # Materiais de pesquisa das fontes
+├── scripts/
+│   ├── collect.py                 # Executa a coleta e gera relatórios
+│   ├── csv_exports.py              # Exporta os registros do banco para CSV
+│   ├── reprocess_ocr.py            # Reprocessa textos de PDFs com OCR
+│   └── verify.py                   # Verifica integridade e completude dos dados
+├── src/
+│   ├── collectors/
+│   │   ├── fortaleza.py            # Coletor do Diário Oficial de Fortaleza
+│   │   └── macapa.py               # Coletor do Diário Oficial de Macapá
+│   ├── database/db.py              # Criação e operações do banco SQLite
+│   ├── extractors/pdf_extractor.py # Extração de texto de PDFs e OCR
+│   └── utils/
+│       ├── http_client.py          # Cliente HTTP compartilhado
+│       └── normalization.py        # Normalização de dados e metadados
+├── tests/
+│   ├── test_database.py            # Testes do banco de dados
+│   ├── test_http_client.py         # Testes do cliente HTTP
+│   ├── test_macapa.py              # Testes do coletor de Macapá
+│   └── test_pdf_extractor.py       # Testes de extração de PDFs
+└── data/                           # Arquivos gerados pela coleta
+    └── exports/                    # Dados estruturados em arquivos CSV
+```
+
 ## Investigação das fontes e completude
 
 **Macapá:** o portal utiliza uma consulta baseada em Livewire, por meio de requisições ao endpoint `/livewire/update`. A coleta utiliza a operação de pesquisa do componente de diários oficiais e considera a paginação dos resultados.
