@@ -206,35 +206,48 @@ class FortalezaCollector:
         except ValueError as error:
             raise ValueError(f"Data de publicação inválida: {value}") from error
 
+    
     @staticmethod
     def identify_edition_type(filename: str, full_text: str) -> str:
-        content = f"{filename} {full_text[:5000]}".lower()
+        def normalize(text: str) -> str:
+            text = text.lower()
+            replacements = {
+                "á": "a", "à": "a", "ã": "a", "â": "a",
+                "é": "e", "ê": "e", "í": "i",
+                "ó": "o", "ô": "o", "õ": "o",
+                "ú": "u", "ç": "c",
+            }
+            for original, replacement in replacements.items():
+                text = text.replace(original, replacement)
+            return text
 
-        content = (
-            content.replace("á", "a")
-            .replace("à", "a")
-            .replace("ã", "a")
-            .replace("â", "a")
-            .replace("é", "e")
-            .replace("ê", "e")
-            .replace("í", "i")
-            .replace("ó", "o")
-            .replace("ô", "o")
-            .replace("õ", "o")
-            .replace("ú", "u")
-            .replace("ç", "c")
-        )
+        normalized_filename = normalize(filename)
+
+        # Considera somente o cabeçalho, antes do início do conteúdo administrativo.
+        normalized_text = normalize(full_text)
+        header = re.split(
+            r"\bpoder executivo\b|\bpoder legislativo\b",
+            normalized_text,
+            maxsplit=1,
+        )[0]
+
+        # Separa a classificação de referências a edições antigas no corpo do PDF.
+        content = f"{normalized_filename} {header}"
 
         if re.search(r"\bsuplemento\b", content):
             return "suplemento"
+
         if re.search(
             r"\b(extraordinaria|edicao extra|edicao extraordinaria)\b",
             content,
         ):
             return "extraordinária"
+
         if re.search(r"\b(edicao ordinaria|edicao normal)\b", content):
             return "normal"
+
         return "não identificado"
+
 
     @staticmethod
     def _safe_filename(filename: str) -> str:
