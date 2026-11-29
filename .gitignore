@@ -32,6 +32,4 @@ data/*.sqlite3
 data/pdfs/*
 !data/pdfs/.gitkeep
 
-# Relatórios gerados
-data/reports/*
-!data/reports/.gitkeep
+# Relatórios

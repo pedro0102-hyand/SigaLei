@@ -1,0 +1,358 @@
+{
+    "source": "macapa",
+    "start_date": "2026-09-30",
+    "end_date": "2026-11-28",
+    "found": 38,
+    "processed": 38,
+    "inserted": 38,
+    "duplicates": 0,
+    "failed": 0,
+    "failures": [],
+    "editions": [
+        {
+            "edition_number": "5386",
+            "publication_date": "2026-10-01",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5386-01.10.2026.pdf",
+            "content_hash": "be3bc367a996f2e99ee69b7da3a1f1edd0461d37a626adaeef93d02e63a654ef",
+            "text_length": 19074,
+            "edition_type": "normal",
+            "inserted": true
+        },
+        {
+            "edition_number": "5387",
+            "publication_date": "2026-10-02",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5387-02.10.2026.pdf",
+            "content_hash": "73995c76f23053eeb6f25bf74026b68b16f4c9e59220f8e616b0259837aabb6c",
+            "text_length": 199079,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5388",
+            "publication_date": "2026-10-05",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5388-05.10.2026.pdf",
+            "content_hash": "adb38a801aae51164ac17d98d0eb7cc0f8faf983e0ec4ec440e9ce02e6340e87",
+            "text_length": 33315,
+            "edition_type": "normal",
+            "inserted": true
+        },
+        {
+            "edition_number": "5389",
+            "publication_date": "2026-10-06",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5389-06.10.2026.pdf",
+            "content_hash": "28537fac4be9fab0fff077f2f1a132dd2dd5921ac20a4a6708493e8ce725dd06",
+            "text_length": 95037,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5390",
+            "publication_date": "2026-10-07",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5390-07.10.2026.pdf",
+            "content_hash": "d82ab7b0339d2c23496443d8dbdd8d1743027dd6f96ca19b42225bd5f7cd3e82",
+            "text_length": 142185,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5391",
+            "publication_date": "2026-10-08",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5391-08.10.2026.pdf",
+            "content_hash": "5772737bb9a3c2744bf70d049b73c33076e6cb3feb2fe591b39288f052e37ad6",
+            "text_length": 60582,
+            "edition_type": "normal",
+            "inserted": true
+        },
+        {
+            "edition_number": "5392",
+            "publication_date": "2026-10-09",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5392-09.10.2026.pdf",
+            "content_hash": "2101bd92e50f78a53ed9ea44e925acc9ec3ac97c8b6c8ffb0691067159b54bba",
+            "text_length": 112894,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5393",
+            "publication_date": "2026-10-13",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5393-13.10.2026.pdf",
+            "content_hash": "abe9b1f6df5ebd73bbf36959fa23b54ccc98cabc07b8378fefd45ea515caad55",
+            "text_length": 93965,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5394",
+            "publication_date": "2026-10-14",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-5394-14.10.2026.pdf",
+            "content_hash": "7124ee16164e6123b581d27907c901cf55a0a690fd3d082529c6b0d5227de569",
+            "text_length": 60296,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5395",
+            "publication_date": "2026-10-15",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5395-15.10.2026.pdf",
+            "content_hash": "a37bb1491c6b0b94fa6956686048b0cc8eb038b6c1b61b7a9ef46aa3d56c75ff",
+            "text_length": 152909,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5396",
+            "publication_date": "2026-10-16",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5396-16.10.2026.pdf",
+            "content_hash": "4d0833b2e1ad721bcbf48decb9003d5dc64b6980f36699f3d93d749e5d246a53",
+            "text_length": 111142,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5397",
+            "publication_date": "2026-10-19",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5397-19.10.2026.pdf",
+            "content_hash": "cbf7a8558ca4ff48906538d04a8c1891aa1aeb5f9014d607417a53c51cf89989",
+            "text_length": 53776,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5398",
+            "publication_date": "2026-10-20",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5398-20.10.2026-1.pdf",
+            "content_hash": "113ecf95a5af896523f9ca953b06b7ed40919763cc68291dc22f5c4c4305eeb6",
+            "text_length": 176975,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5399",
+            "publication_date": "2026-10-21",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5399-21.10.2026.pdf",
+            "content_hash": "f4cce445f85c30f702dfa32fbf66b9dad8eca1721856dca505950628b01ed5e5",
+            "text_length": 66021,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5400",
+            "publication_date": "2026-10-22",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5400-22.10.2026.pdf",
+            "content_hash": "06948da0af538ac74e3cf36529274e358d59a7772013a6bfcee7dd871ee6e900",
+            "text_length": 104327,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5401",
+            "publication_date": "2026-10-23",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5401-23.10.2026.pdf",
+            "content_hash": "bebe0682ae3ccbbe86f96371fa401e3a03b1e7d788184663962ee246b3690112",
+            "text_length": 69713,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5402",
+            "publication_date": "2026-10-26",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5402-26.10.2026.pdf",
+            "content_hash": "9976a9d65f5d7f1018e0b5b9fcddc8d1a6ff064ba695b3225fbaee1094b1a60a",
+            "text_length": 74240,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5403",
+            "publication_date": "2026-10-27",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5403-27.10.2026.pdf",
+            "content_hash": "bf77af81ccb88df93e8f0f99635d9d52c81d88cd509f1203e9b51ce5c24621e4",
+            "text_length": 58748,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5404",
+            "publication_date": "2026-10-28",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5404-28.10.2026.pdf",
+            "content_hash": "5c8f03f73c4fadf465c563a6fb4a8270fcc1faf815dae48891f5589bfb285691",
+            "text_length": 56496,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5405",
+            "publication_date": "2026-10-29",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/10/Diario-Oficial-5405-29.10.2026.pdf",
+            "content_hash": "2976733bae9c9b7354c1bc9570f90349170e8879c294a52a5d2c9f03a14185d3",
+            "text_length": 196181,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5406",
+            "publication_date": "2026-11-03",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5406-03.11.2026.pdf",
+            "content_hash": "f1796708f6e2c2ebaa15f05332b1f0d3962c7bac46f6f4297a7c4d9b505af88a",
+            "text_length": 48717,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5407",
+            "publication_date": "2026-11-04",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5407-04.11.2026.pdf",
+            "content_hash": "378d4c56fff5abe7ba039693ac865c7e6a0608423f4263464effcaedebf9d878",
+            "text_length": 69649,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5408",
+            "publication_date": "2026-11-05",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5408-05.11.2026.pdf",
+            "content_hash": "03226f1a853e7443b5b03e2e28cf30fcc0cc4e072bcdd6cb34ffba7a43dfbef9",
+            "text_length": 51844,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5409",
+            "publication_date": "2026-11-06",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5409-06.11.2026.pdf",
+            "content_hash": "5131ed4969dd7a11b6b069e921019209eaa44781d25fb9d87a23fc9fd57c37f2",
+            "text_length": 108621,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5410",
+            "publication_date": "2026-11-09",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5410-09.11.2026.pdf",
+            "content_hash": "c5d3620a78dd6b6aefd3e25a3754f093e11cae8ad9e32b6a4c073333ab03879f",
+            "text_length": 89654,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5411",
+            "publication_date": "2026-11-10",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5411-10.11.2026.pdf",
+            "content_hash": "083ab7b91192d00d5b46a72f14061f05a94a8ed027e86051a7959b117f87b72a",
+            "text_length": 54861,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5412",
+            "publication_date": "2026-11-11",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5412-11.11.2026.pdf",
+            "content_hash": "c912a93ef11609a437327b53036af98372fa58a725369166c784182e45879017",
+            "text_length": 99648,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5413",
+            "publication_date": "2026-11-12",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5413-12.11.2026.pdf",
+            "content_hash": "7e961f3520da5dde7e9fe7950bb1618a9ce45456ffa6902a10b01369db0865e6",
+            "text_length": 76431,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5414",
+            "publication_date": "2026-11-13",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-oficial-5414-13.11.2026.pdf",
+            "content_hash": "0d6545c9c368428057e034b57bdb33445a108767f2ba56b79e64457b5c9d50f9",
+            "text_length": 247578,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5415",
+            "publication_date": "2026-11-16",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5415-16.11.2026.pdf",
+            "content_hash": "e43fe3ef7631333219419f6d258ad3b27399b5582783a91a7af73c96b00c5a34",
+            "text_length": 53130,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5416",
+            "publication_date": "2026-11-17",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5416-17.11.2026.pdf",
+            "content_hash": "7edb45a4e637158c33785e4b52c1a8573059da022ec4868d6ea84d466aeb4ce7",
+            "text_length": 93866,
+            "edition_type": "normal",
+            "inserted": true
+        },
+        {
+            "edition_number": "5417",
+            "publication_date": "2026-11-18",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5417-18.11.2026.pdf",
+            "content_hash": "303c0066652f0072022b9281761a6fdedac7d3664fba3431e6ee6a0d0e8a5b4e",
+            "text_length": 121070,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5418",
+            "publication_date": "2026-11-19",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5418-19.11.2026.pdf",
+            "content_hash": "4dfbbc8fd9848728e95b547cb7f11fcc5b2c3934b730a7274d14d89d72b96323",
+            "text_length": 176946,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5419",
+            "publication_date": "2026-11-23",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5419-23.11.2026.pdf",
+            "content_hash": "a2791e2854b10f1a3330292a01a83d17af9e0e477dea0a90646198f71bc54aa6",
+            "text_length": 95710,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5420",
+            "publication_date": "2026-11-24",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5420-24.11.2026.pdf",
+            "content_hash": "c558c2ad8fca5170e4dbe7578c8bd8abd6ce43f7272afe84bb575f5b59ccfcfb",
+            "text_length": 52673,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5421",
+            "publication_date": "2026-11-25",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5421-25.11.2026.pdf",
+            "content_hash": "e60658b45a8d0182992f1779c2f4c5db3e4af197b64a42d5ff5d96187887a6b4",
+            "text_length": 106186,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5422",
+            "publication_date": "2026-11-26",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5422-26.11.2026.pdf",
+            "content_hash": "e3680e5ccdfd25631a0127e7be83e7e5d503b75a6b2a84d9c835d2acc43c0b93",
+            "text_length": 100354,
+            "edition_type": "não identificado",
+            "inserted": true
+        },
+        {
+            "edition_number": "5423",
+            "publication_date": "2026-11-27",
+            "original_url": "https://macapa.ap.gov.br/portal/wp-content/uploads/2026/11/Diario-Oficial-5423-27.11.2026.pdf",
+            "content_hash": "c78b400002d6f5fe7c7be8910da11e7c75f8ee1cd31e09e2f168106dd482dae8",
+            "text_length": 85109,
+            "edition_type": "não identificado",
+            "inserted": true
+        }
+    ],
+    "generated_at": "2026-11-28T17:58:41-03:00",
+    "database": "data/diarios.db",
+    "report_type": "reconstructed_from_database"
+}
