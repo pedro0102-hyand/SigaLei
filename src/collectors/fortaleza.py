@@ -182,48 +182,29 @@ class FortalezaCollector:
                 raise RuntimeError(
                     f"Paginação repetida em {year}-{month:02d}, página {page}."
                 )
-
             visited_pages.add(page)
-
-            response_data = self.search_diaries(
-                year=year,
-                month=month,
-                page=page,
-            )
-
+            response_data = self.search_diaries(year=year, month=month, page=page,)
             parsed = self.parse_search_response(response_data)
-
             all_entries.extend(parsed["results"])
-
             pagination = parsed["pagination"]
             has_more = pagination.get("hasMoreItems", False)
 
             if not isinstance(has_more, bool):
-                raise ValueError(
-                    "Indicador hasMoreItems possui formato inválido."
-                )
-
+                raise ValueError("Indicador hasMoreItems possui formato inválido.")
             if not has_more:
                 break
-
             page += 1
-
         return all_entries
 
     @staticmethod
     def normalize_publication_date(value: str) -> str:
         if not value:
             raise ValueError("Data de publicação ausente.")
-
         try:
-            parsed = datetime.fromisoformat(
-                value.replace("Z", "+00:00")
-            )
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
             return parsed.date().isoformat()
         except ValueError as error:
-            raise ValueError(
-                f"Data de publicação inválida: {value}"
-            ) from error
+            raise ValueError(f"Data de publicação inválida: {value}") from error
 
     @staticmethod
     def identify_edition_type(filename: str, full_text: str) -> str:
@@ -246,16 +227,13 @@ class FortalezaCollector:
 
         if re.search(r"\bsuplemento\b", content):
             return "suplemento"
-
         if re.search(
             r"\b(extraordinaria|edicao extra|edicao extraordinaria)\b",
             content,
         ):
             return "extraordinária"
-
         if re.search(r"\b(edicao ordinaria|edicao normal)\b", content):
             return "normal"
-
         return "não identificado"
 
     @staticmethod
@@ -267,12 +245,8 @@ class FortalezaCollector:
     def download_document(self, entry: dict) -> tuple[bytes, str]:
         document_id = entry["id"]
         filename = entry["name"]
-
         query = urlencode({"name": filename})
-
-        download_url = (
-            f"{self.DOWNLOAD_URL}/{document_id}/content?{query}"
-        )
+        download_url = (f"{self.DOWNLOAD_URL}/{document_id}/content?{query}")
 
         response = self.http.get(
             download_url,
@@ -286,48 +260,27 @@ class FortalezaCollector:
         content_type = response.headers.get("Content-Type", "").lower()
 
         if "application/pdf" not in content_type:
-            raise ValueError(
-                f"Resposta não é PDF. Content-Type: {content_type}"
-            )
-
+            raise ValueError(f"Resposta não é PDF. Content-Type: {content_type}")
         if not content.lstrip().startswith(b"%PDF-"):
             raise ValueError("Arquivo recebido não possui assinatura PDF.")
-
         return content, download_url
 
     def save_pdf(self, filename: str, content: bytes) -> Path:
         content_hash = hashlib.sha256(content).hexdigest()
         safe_name = self._safe_filename(filename)
-
-        destination = self.download_dir / (
-            f"{content_hash[:12]}_{safe_name}"
-        )
-
+        destination = self.download_dir / (f"{content_hash[:12]}_{safe_name}")
         destination.write_bytes(content)
-
         return destination
 
     def process_document(self, entry: dict) -> dict:
-        publication_date = self.normalize_publication_date(
-            entry["dataPublicacao"]
-        )
-
+        publication_date = self.normalize_publication_date(entry["dataPublicacao"])
         content, download_url = self.download_document(entry)
-
         content_hash = hashlib.sha256(content).hexdigest()
-
         pdf_path = self.save_pdf(entry["name"], content)
-
         full_text = extract_pdf_text(content)
 
-        edition_type = self.identify_edition_type(
-            entry["name"],
-            full_text,
-        )
-
-        collected_at = datetime.now().astimezone().isoformat(
-            timespec="seconds"
-        )
+        edition_type = self.identify_edition_type(entry["name"],full_text,)
+        collected_at = datetime.now().astimezone().isoformat(timespec="seconds")
 
         inserted = self.database.insert_edition(
             source=self.SOURCE_NAME,
@@ -353,23 +306,18 @@ class FortalezaCollector:
 
     def collect(self, start_date: str, end_date: str) -> dict:
         self._validate_dates(start_date, end_date)
-
         entries_by_key = {}
-
         months = self._get_months(start_date, end_date)
 
         for year, month in months:
             monthly_entries = self.get_month_entries(year, month)
 
             for entry in monthly_entries:
-                publication_date = self.normalize_publication_date(
-                    entry["dataPublicacao"]
-                )
+                publication_date = self.normalize_publication_date(entry["dataPublicacao"])
 
                 if start_date <= publication_date <= end_date:
                     key = (entry["id"], entry["name"])
                     entries_by_key[key] = entry
-
         entries = list(entries_by_key.values())
 
         report = {
@@ -391,14 +339,12 @@ class FortalezaCollector:
         for entry in entries:
             try:
                 result = self.process_document(entry)
-
                 report["processed"] += 1
 
                 if result["inserted"]:
                     report["inserted"] += 1
                 else:
                     report["duplicates"] += 1
-
                 report["editions"].append(result)
 
             except Exception as error:

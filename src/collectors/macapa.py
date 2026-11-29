@@ -183,7 +183,6 @@ class MacapaCollector:
             )
 
         results = normalized_raw_results
-
         page = int(data["page"])
         per_page = int(data["perPage"])
         total_pages = int(data["totalPages"])

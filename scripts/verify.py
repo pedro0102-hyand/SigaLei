@@ -1,4 +1,3 @@
-
 import argparse
 import json
 import sqlite3
@@ -8,25 +7,12 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
-
 VALID_SOURCES = ("macapa", "fortaleza")
 
-
 def parse_arguments():
-    parser = argparse.ArgumentParser(
-        description="Verifica a integridade dos dados coletados."
-    )
-
-    parser.add_argument(
-        "--db",
-        default="data/diarios.db",
-        help="Caminho do banco SQLite."
-    )
-
-    parser.add_argument(
-        "--report",
-        help="Relatório JSON. Por padrão, utiliza o relatório da fonte."
-    )
+    parser = argparse.ArgumentParser(description="Verifica a integridade dos dados coletados.")
+    parser.add_argument("--db", default="data/diarios.db",help="Caminho do banco SQLite.")
+    parser.add_argument("--report", help="Relatório JSON. Por padrão, utiliza o relatório da fonte.")
 
     parser.add_argument(
         "--source",
@@ -35,52 +21,25 @@ def parse_arguments():
         help="Fonte que será verificada."
     )
 
-    parser.add_argument(
-        "--start-date",
-        help="Data inicial no formato YYYY-MM-DD."
-    )
-
-    parser.add_argument(
-        "--end-date",
-        help="Data final no formato YYYY-MM-DD."
-    )
-
-    parser.add_argument(
-        "--min-text-length",
-        type=int,
-        default=100,
-        help="Quantidade mínima de caracteres para considerar o texto válido."
-    )
-
-    parser.add_argument(
-        "--pdf-dir",
-        help="Diretório dos PDFs. Por padrão, utiliza data/pdfs/<fonte>."
-    )
-
+    parser.add_argument("--start-date",help="Data inicial no formato YYYY-MM-DD.")
+    parser.add_argument("--end-date",help="Data final no formato YYYY-MM-DD.")
+    parser.add_argument("--min-text-length", type=int, default=100, help="Quantidade mínima de caracteres para considerar o texto válido.")
+    parser.add_argument("--pdf-dir", help="Diretório dos PDFs. Por padrão, utiliza data/pdfs/<fonte>.")
     return parser.parse_args()
-
 
 def get_report_path(report_argument: str | None, source: str) -> Path:
     if report_argument:
         return Path(report_argument)
-
     return Path(f"data/reports/{source}_latest.json")
-
 
 def load_report(report_path: Path) -> dict:
     if not report_path.exists():
-        raise FileNotFoundError(
-            f"Relatório não encontrado: {report_path}"
-        )
-
+        raise FileNotFoundError(f"Relatório não encontrado: {report_path}")
     with report_path.open("r", encoding="utf-8") as file:
         report = json.load(file)
-
     if not isinstance(report, dict):
         raise ValueError("O conteúdo do relatório deve ser um objeto JSON.")
-
     return report
-
 
 def load_editions(
     database_path: Path,
@@ -464,11 +423,7 @@ def main() -> int:
                 "O tamanho mínimo do texto deve ser maior que zero."
             )
 
-        report_path = get_report_path(
-            args.report,
-            args.source
-        )
-
+        report_path = get_report_path(args.report, args.source)
         report = load_report(report_path)
 
         editions = load_editions(
@@ -478,9 +433,7 @@ def main() -> int:
             end_date=args.end_date
         )
 
-        pdf_directory = Path(
-            args.pdf_dir or f"data/pdfs/{args.source}"
-        )
+        pdf_directory = Path(args.pdf_dir or f"data/pdfs/{args.source}")
 
         if not pdf_directory.exists():
             pdf_directory = None
@@ -543,7 +496,6 @@ def main() -> int:
     except Exception as error:
         print(f"Erro durante a verificação: {error}")
         return 1
-
 
 if __name__ == "__main__":
     sys.exit(main())

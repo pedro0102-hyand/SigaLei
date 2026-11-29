@@ -1,47 +1,27 @@
-
 import argparse
 import sqlite3
 from pathlib import Path
-
 from src.extractors.pdf_extractor import extract_pdf_text
-
 
 MIN_TEXT_LENGTH = 1000
 
-
 def find_pdf(pdf_dir: Path, content_hash: str) -> Path | None:
-    """Localiza o PDF pelo prefixo do hash armazenado no banco."""
-
     matches = list(pdf_dir.glob(f"{content_hash[:12]}_*.pdf"))
-
     if not matches:
         return None
-
     return matches[0]
 
-
-def reprocess_ocr(
-    db_path: str,
-    pdf_dir: str,
-    source: str
-) -> None:
-    """Reprocessa PDFs com texto ausente ou insuficiente usando OCR."""
-
+def reprocess_ocr(db_path: str, pdf_dir: str, source: str) -> None:
     database_path = Path(db_path)
     pdf_directory = Path(pdf_dir)
 
     if not database_path.exists():
-        raise FileNotFoundError(
-            f"Banco de dados não encontrado: {database_path}"
-        )
+        raise FileNotFoundError(f"Banco de dados não encontrado: {database_path}")
 
     if not pdf_directory.exists():
-        raise FileNotFoundError(
-            f"Diretório de PDFs não encontrado: {pdf_directory}"
-        )
+        raise FileNotFoundError(f"Diretório de PDFs não encontrado: {pdf_directory}")
 
     with sqlite3.connect(database_path) as connection:
-
         connection.row_factory = sqlite3.Row
 
         editions = connection.execute(
@@ -57,7 +37,6 @@ def reprocess_ocr(
             """,
             (source, MIN_TEXT_LENGTH)
         ).fetchall()
-
         total = len(editions)
 
         print(f"\nFonte: {source}")
@@ -133,33 +112,11 @@ def reprocess_ocr(
         print(f"Não recuperadas: {skipped}")
         print(f"Falhas: {failed}")
 
-
 if __name__ == "__main__":
-
-    parser = argparse.ArgumentParser(
-        description="Reprocessa PDFs com OCR e atualiza o banco."
-    )
-
-    parser.add_argument(
-        "--db",
-        default="data/diarios.db"
-    )
-
-    parser.add_argument(
-        "--pdf-dir",
-        default="data/pdfs/macapa"
-    )
-
-    parser.add_argument(
-        "--source",
-        default="macapa"
-    )
-
+    parser = argparse.ArgumentParser(description="Reprocessa PDFs com OCR e atualiza o banco.")
+    parser.add_argument("--db",default="data/diarios.db")
+    parser.add_argument("--pdf-dir",default="data/pdfs/macapa")
+    parser.add_argument("--source",default="macapa")
     args = parser.parse_args()
-
-    reprocess_ocr(
-        db_path=args.db,
-        pdf_dir=args.pdf_dir,
-        source=args.source
-    )
+    reprocess_ocr(db_path=args.db,pdf_dir=args.pdf_dir,source=args.source)
 

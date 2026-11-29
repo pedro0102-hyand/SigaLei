@@ -1,88 +1,44 @@
-
 import argparse
 import json
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-
 from src.collectors.macapa import MacapaCollector
 from src.collectors.fortaleza import FortalezaCollector
 from src.database.db import Database
 
 TIMEZONE = ZoneInfo("America/Sao_Paulo")
-
 COLLECTORS = {
     "macapa": MacapaCollector,
     "fortaleza": FortalezaCollector,
 }
 
-
 def get_default_interval():
     end_date = datetime.now(TIMEZONE).date()
-    start_date = end_date - timedelta(days=59)
-
+    start_date = end_date - timedelta(days = 59)
     return start_date.isoformat(), end_date.isoformat()
 
-
 def save_report(report: dict, output_path: Path) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
+    output_path.parent.mkdir(parents = True, exist_ok = True)
     with output_path.open("w", encoding="utf-8") as file:
-        json.dump(
-            report,
-            file,
-            ensure_ascii=False,
-            indent=4
-        )
-
+        json.dump(report, file, ensure_ascii = False, indent = 4)
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(
-        description="Coletor dos Diários Oficiais de Macapá e Fortaleza."
-    )
-
+    parser = argparse.ArgumentParser(description = "Coletor dos Diários Oficiais de Macapá e Fortaleza.")
     default_start, default_end = get_default_interval()
-
-    parser.add_argument(
-        "--source",
-        choices=["macapa", "fortaleza", "both"],
-        default="macapa",
-        help="Fonte a coletar: macapa, fortaleza ou both. Padrão: macapa."
-    )
-
-    parser.add_argument(
-        "--start-date",
-        default=default_start,
-        help="Data inicial no formato YYYY-MM-DD."
-    )
-
-    parser.add_argument(
-        "--end-date",
-        default=default_end,
-        help="Data final no formato YYYY-MM-DD."
-    )
-
-    parser.add_argument(
-        "--db",
-        default="data/diarios.db",
-        help="Caminho do banco SQLite."
-    )
-
-    parser.add_argument(
-        "--output",
-        default=None,
-        help="Caminho do relatório JSON. Se omitido, usa um arquivo por fonte."
-    )
+    parser.add_argument("--source", choices = ["macapa", "fortaleza", "both"],default = "macapa",help = "Fonte a coletar: macapa, fortaleza ou both. Padrão: macapa.")
+    parser.add_argument("--start-date", default = default_start,help = "Data inicial no formato YYYY-MM-DD.")
+    parser.add_argument("--end-date", default = default_end,help = "Data final no formato YYYY-MM-DD.")
+    parser.add_argument("--db", default = "data/diarios.db", help = "Caminho do banco SQLite.")
+    parser.add_argument("--output", default = None, help = "Caminho do relatório JSON. Se omitido, usa um arquivo por fonte.")
 
     parser.add_argument(
         "--from-db",
         action="store_true",
         help="Reconstrói os relatórios usando o banco, sem acessar os portais."
     )
-
     return parser.parse_args()
-
 
 def rebuild_report_from_database(
     db_path: str,
@@ -90,7 +46,6 @@ def rebuild_report_from_database(
     end_date: str,
     source: str
 ) -> dict:
-    """Reconstrói o relatório usando as edições já armazenadas."""
 
     database = Database(db_path)
 
@@ -138,13 +93,10 @@ def rebuild_report_from_database(
     finally:
         del database
 
-
 def get_sources(source_argument: str) -> list[str]:
     if source_argument == "both":
         return ["macapa", "fortaleza"]
-
     return [source_argument]
-
 
 def get_output_path(
     source: str,
@@ -153,46 +105,30 @@ def get_output_path(
 ) -> Path:
     if output_argument is None:
         return Path(f"data/reports/{source}_latest.json")
-
     output_path = Path(output_argument)
 
     if multiple_sources:
         return output_path.with_name(
             f"{output_path.stem}_{source}{output_path.suffix or '.json'}"
         )
-
     return output_path
-
 
 def close_collector(collector) -> None:
     if collector is None:
         return
-
     if hasattr(collector, "close"):
         collector.close()
     elif hasattr(collector, "http"):
         collector.http.close()
 
-
 def main() -> int:
     args = parse_arguments()
 
     try:
-        start_date = datetime.strptime(
-            args.start_date,
-            "%Y-%m-%d"
-        ).date()
-
-        end_date = datetime.strptime(
-            args.end_date,
-            "%Y-%m-%d"
-        ).date()
-
+        start_date = datetime.strptime(args.start_date, "%Y-%m-%d").date()
+        end_date = datetime.strptime(args.end_date, "%Y-%m-%d").date()
         if start_date > end_date:
-            raise ValueError(
-                "A data inicial não pode ser posterior à data final."
-            )
-
+            raise ValueError("A data inicial não pode ser posterior à data final.")
     except ValueError as error:
         print(f"Erro no intervalo informado: {error}")
         return 1
@@ -209,51 +145,29 @@ def main() -> int:
     print(f"Banco:        {args.db}")
     print(f"Modo:         {'Banco de dados' if args.from_db else 'Coleta online'}")
     print()
-
     exit_code = 0
 
     for source in sources:
         print("=" * 60)
         print(f"FONTE: {source.upper()}")
         print("=" * 60)
-
         collector = None
 
         try:
             if args.from_db:
                 print("Reconstruindo relatório a partir do banco.")
-                report = rebuild_report_from_database(
-                    db_path=args.db,
-                    start_date=args.start_date,
-                    end_date=args.end_date,
-                    source=source
-                )
-
+                report = rebuild_report_from_database(db_path=args.db, start_date=args.start_date, end_date=args.end_date, source=source)
             else:
                 print("Iniciando coleta no portal.")
-
                 database = Database(args.db)
                 collector_class = COLLECTORS[source]
-
                 collector = collector_class(database=database)
 
-                report = collector.collect(
-                    start_date=args.start_date,
-                    end_date=args.end_date
-                )
-
-                report["generated_at"] = datetime.now(
-                    TIMEZONE
-                ).isoformat(timespec="seconds")
-
+                report = collector.collect(start_date=args.start_date,end_date=args.end_date)
+                report["generated_at"] = datetime.now(TIMEZONE).isoformat(timespec="seconds")
                 report["database"] = args.db
 
-            output_path = get_output_path(
-                source=source,
-                output_argument=args.output,
-                multiple_sources=multiple_sources
-            )
-
+            output_path = get_output_path(source=source,output_argument=args.output,multiple_sources=multiple_sources)
             save_report(report, output_path)
 
             print()
@@ -298,9 +212,7 @@ def main() -> int:
             close_collector(collector)
 
         print()
-
     return exit_code
-
 
 if __name__ == "__main__":
     sys.exit(main())
